@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.3.1](https://github.com/asamiile/generative-studio/compare/v0.3.0...v0.3.1) (2026-12-30)
+
+
+### Bug Fixes
+
+* **deps:** bump the minor-and-patch group across 1 directory with 15 updates ([#33](https://github.com/asamiile/generative-studio/issues/33)) ([f60d8f4](https://github.com/asamiile/generative-studio/commit/f60d8f40fdaed3586c3cc03ae801ea1adbb03755))
+* **deps:** bump the python-dependencies group in /backend with 8 updates ([#35](https://github.com/asamiile/generative-studio/issues/35)) ([75ebba7](https://github.com/asamiile/generative-studio/commit/75ebba721efd8f6c17c438ecc7ef9c60f4d61654))
+* use undici's own fetch for backendFetch's long-timeout dispatcher ([101bc62](https://github.com/asamiile/generative-studio/commit/101bc626acec51d6041fa271b1bfe2a6f928562d))
+* use undici's own fetch for backendFetch's long-timeout dispatcher ([674199a](https://github.com/asamiile/generative-studio/commit/674199af9f641d743f20c5c31000e460bbbb7872))
+
 ## [0.3.0](https://github.com/asamiile/generative-app/compare/v0.2.0...v0.3.0) (2026-08-10)
 
 
