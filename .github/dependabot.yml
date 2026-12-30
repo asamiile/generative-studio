@@ -1,28 +1,49 @@
+# Runs on the 1st of each month; .github/workflows/monthly-release.yml merges the
+# minor/patch groups on the 5th. Major updates get their own PRs for manual review.
+# The cooldown skips releases too new for the community to have vetted.
+# The `fix` prefix makes release-please publish a patch release.
 version: 2
 updates:
   - package-ecosystem: "npm"
     directory: "/frontend"
     schedule:
-      interval: "weekly"
+      interval: "monthly"
+    cooldown:
+      default-days: 7
+    commit-message:
+      prefix: "fix"
+      include: "scope"
     groups:
-      all-dependencies:
-        patterns:
-          - "*"
+      minor-and-patch:
+        update-types:
+          - "minor"
+          - "patch"
 
   - package-ecosystem: "pip"
     directory: "/backend"
     schedule:
-      interval: "weekly"
+      interval: "monthly"
+    cooldown:
+      default-days: 7
+    commit-message:
+      prefix: "fix"
+      include: "scope"
     groups:
-      all-dependencies:
-        patterns:
-          - "*"
+      minor-and-patch:
+        update-types:
+          - "minor"
+          - "patch"
 
   - package-ecosystem: "github-actions"
     directory: "/"
     schedule:
-      interval: "weekly"
+      interval: "monthly"
+    cooldown:
+      default-days: 7
+    commit-message:
+      prefix: "chore"
+      include: "scope"
     groups:
-      all-dependencies:
+      all-actions:
         patterns:
           - "*"
