@@ -248,6 +248,12 @@ def main():
                 continue
             if not DRY_RUN:
                 try:
+                    if merged:
+                        # An earlier merge in this run may have caused a conflict.
+                        pr = view_pr(pr["number"])
+                        if reason := manual_reason(pr):
+                            manual.append((pr, reason))
+                            continue
                     merge(pr)
                 except StepFailed as error:
                     manual.append((pr, "merge failed"))
