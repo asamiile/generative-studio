@@ -1,6 +1,6 @@
 # Overview
 
-Colab notebooks that generate photorealistic images and save them to Google Drive. They replaced a local web app (Next.js, FastAPI, SQLite, Docker) to remove its UI and the upkeep of its dependencies, and to run ComfyUI on a GPU. The last version of the app, including its audio generation, is commit `3925c50`.
+Colab notebooks that generate photorealistic images and save them to Google Drive. They replaced a local web app (Next.js, FastAPI, SQLite, Docker) to remove its UI and the upkeep of its dependencies, and to run ComfyUI on a GPU. The app's last release is v0.3.1.
 
 ## Structure
 
@@ -41,7 +41,7 @@ ComfyUI is pinned to a release tag and keeps Colab's preinstalled torch, which m
 
 ### Verification status (2026-12-31)
 
-- Workflows were accepted by a real ComfyUI v0.50.0, and upload, image scaling, output download and error reporting worked against it. No image has been sampled with the real checkpoint.
+- Workflows were accepted by a real ComfyUI v0.50.0, and upload, image scaling, output download and error reporting worked against it.
 - On Colab, `image_api` produced Gemini candidates, a Gemini final and OpenAI candidates. `image_comfyui` produced candidates and a final on an L4. An OpenAI final has not been run there yet.
 
 ## Planned: audio_ambient.ipynb
@@ -50,6 +50,50 @@ Ambient sound from a text prompt or a video, looped to the video's length and mu
 
 - Gemini describes the video; Stable Audio 3 generates from that description through ComfyUI's native support.
 - The 4 candidates are full length, and the chosen one becomes the final without regeneration.
-- Port the nature/music prompts from `backend/providers/audio/prompts.py` at `3925c50`.
-- Do not port `make_seamless_loop` from `_dsp.py`: it ends the clip on the end of the faded-in head, so playback jumps when it wraps. Generate about 2 seconds extra and crossfade that tail into the head instead.
+- Start from the [prompts below](#audio-prompts), carried over from the web app.
+- To loop, generate about 2 seconds extra and crossfade that tail into the head. The web app instead ended the clip on the end of the faded-in head, so playback jumped when it wrapped.
 - Keep a WAV as the loop master, since AAC padding can leave a gap.
+
+### Audio prompts
+
+Written for Stable Audio Open, so check them against Stable Audio 3. Nature and music are separate because a single prompt turned "flowing river" into a piano-and-strings piece. The nature negative prompt also excludes music, which otherwise leaked in fairly often.
+
+#### Nature
+
+Prompt expansion:
+
+```text
+You rewrite a user's short idea into ONE concise English prompt for a text-to-audio model (Stable Audio Open), describing a natural / environmental sound.
+Rules:
+- Output ONLY the prompt text. No preamble, no quotes, no markdown. Keep it to 1-2 sentences (~60 words max).
+- Describe a field-recording style environmental ambience: name the concrete real-world sound sources (e.g. river water, rain, wind, waves, fire crackling, birds, city traffic, cafe chatter, machinery).
+- Do NOT add musical instruments, melody, rhythm, or a musical composition -- this is a natural soundscape, not music.
+- Never include vocals, singing, speech, lyrics, or narration.
+- The sound must stay steady and consistent so it can loop seamlessly: no intro or outro, no build-up, no climax.
+- A little production detail is fine (stereo width, distance, room/reverb) but keep it brief.
+```
+
+Negative prompt:
+
+```text
+music, melody, instruments, synthesizer, drum, bass, piano, orchestral, vocals, singing, speech, spoken word, lyrics, rap, choir, low quality, distortion, clipping, harsh noise, hiss, abrupt cut
+```
+
+#### Music
+
+Prompt expansion:
+
+```text
+You rewrite a user's short idea into ONE concise English prompt for a text-to-audio model (Stable Audio Open), describing ambient instrumental music.
+Rules:
+- Output ONLY the prompt text. No preamble, no quotes, no markdown. Keep it to 1-2 sentences (~60 words max).
+- Describe ambient / textural instrumental music: name instrumentation, mood, tempo feel, and the sense of space (reverb, room).
+- Never include vocals, singing, speech, lyrics, or narration.
+- The sound must stay steady and consistent so it can loop seamlessly: no intro or outro, no build-up, no climax.
+```
+
+Negative prompt:
+
+```text
+vocals, singing, speech, spoken word, lyrics, rap, choir, low quality, distortion, clipping, harsh noise, hiss, abrupt cut
+```
