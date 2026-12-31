@@ -16,6 +16,7 @@ import io
 import json
 import math
 import mimetypes
+import os
 import re
 import shutil
 import subprocess
@@ -328,6 +329,23 @@ def finalize(run: dict, number: int, job, provider: str, model: str) -> Path:
     if data is None:
         raise GenerationError(item["error"])
     return MEDIA_ROOT / item["file"]
+
+
+def disconnect() -> None:
+    """Wait for the uploads to Drive, then release the runtime."""
+    from google.colab import drive, runtime
+
+    # Without a mount, flush_and_unmount() returns as if all were uploaded. That is the
+    # state left behind when an earlier wait was stopped, and disconnecting then loses files.
+    if not os.path.ismount(DRIVE_ROOT.parent):
+        raise GenerationError(
+            "NOT DISCONNECTED: Drive is no longer mounted, so the uploads cannot be confirmed. Look in Google Drive "
+            "for your files. If one is missing, run step 1, make it again, and run this step once without stopping it. "
+            "If all are there, choose Runtime > Disconnect and delete runtime."
+        )
+    print("Waiting for the uploads to Drive. Do not stop this step: unfinished files would be lost.")
+    drive.flush_and_unmount()
+    runtime.unassign()
 
 
 # --- Display ----------------------------------------------------------------

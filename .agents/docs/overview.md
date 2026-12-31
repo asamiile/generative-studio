@@ -80,7 +80,7 @@ Unreal Engine -> loop video (175 s, silent) -> audio_* -> seamless sound (WAV) +
 - **Equal-power crossfades**, including from the end back to the start. The web app instead ended the clip on the end of the faded-in head, so playback jumped when it wrapped. A few seconds are trimmed first because the model tends to fade its edges.
 - **One constant gain per clip**, all to the same loudness and lowered together if a peak would clip. Measured with `ebur128`, which gives the same values as `loudnorm` about six times faster. Dynamic normalization would pump and expose the joins.
 - **The WAV is repeated and encoded to AAC once.** Looping AAC files leaves a gap at each join.
-- **The long video is built on the runtime's disk, then copied to Drive.**
+- **The long video is built on the runtime's disk, then copied to Drive.** The copy only reaches Drive in the background, so the last step waits for it. If Drive is no longer mounted it refuses to disconnect: Colab's `flush_and_unmount()` then reports success without uploading, which lost a 20 GB video after an earlier wait had apparently been stopped.
 - **The Gemini copy decodes keyframes only**, 640 px wide at 1 fps. Gemini samples 1 fps, and decoding all of a 4K loop is slow.
 - **At CFG 1 negative prompts do nothing**, so the nature prompt has to keep music out by itself, through `TrackType: SFX` and by not mentioning music. Nature and music have separate system prompts because a single one turned "flowing river" into a piano-and-strings piece.
 - **CFG below 1 reverses the negative prompt**: the sampler then mixes in the sounds it names. With `CFG` 0.5 and birds as the negative prompt, `forest01` kept its birds.
