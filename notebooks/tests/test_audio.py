@@ -56,8 +56,8 @@ def stability(monkeypatch):
     return posts
 
 
-def test_audio_api_flow(lake, stability, environment):  # noqa: F811
-    source, scope = cells("audio_api.ipynb"), new_scope()
+def test_audio_ambient_api_flow(lake, stability, environment):  # noqa: F811
+    source, scope = cells("audio_ambient_api.ipynb"), new_scope()
     run_cells(source, scope, "settings", "prompt", "candidates", "sound", "video", "history",
               VIDEO="lake01", NOTES="few birds")
     run = scope["run"]
@@ -103,7 +103,7 @@ def test_audio_api_flow(lake, stability, environment):  # noqa: F811
 
 
 def test_changes_revise_the_current_prompt(lake, stability, monkeypatch):
-    source, scope = cells("audio_api.ipynb"), new_scope()
+    source, scope = cells("audio_ambient_api.ipynb"), new_scope()
     run_cells(source, scope, "settings", "prompt", "candidates", VIDEO="lake01")
     first, sent = scope["run"], len(stability)
     monkeypatch.setattr(gen, "gemini_generate", lambda model, parts, **body: stability.append(("revise", parts)) or [{"text": "new prompt"}])
@@ -121,7 +121,7 @@ def test_changes_revise_the_current_prompt(lake, stability, monkeypatch):
 
 
 def test_old_candidates_can_be_heard_again_for_free(lake, stability):
-    source, scope = cells("audio_api.ipynb"), new_scope()
+    source, scope = cells("audio_ambient_api.ipynb"), new_scope()
     run_cells(source, scope, "settings", "prompt", "candidates", VIDEO="lake01")
     run_id, sent = scope["run"]["run_id"], len(stability)
     run_cells(source, scope, "sound", CANDIDATES="2", VOLUME=-35, CROSSFADE_SECONDS=1, TRIM_SECONDS=0)
@@ -134,7 +134,7 @@ def test_old_candidates_can_be_heard_again_for_free(lake, stability):
 
 
 def test_runs_made_before_mixes_were_recorded_can_be_exported(lake, environment):  # noqa: F811
-    run = gen.new_run("audio", "audio_api", "", "p", work_name="lake01", video="lake01")
+    run = gen.new_run("audio", "audio_ambient_api", "", "p", work_name="lake01", video="lake01")
     item, data, mime_type = gen._run_job(lambda: (noise_wav(3), "audio/wav", {"candidates": [2]}), "stability", "m", "2")
     gen._store(run, "final", item, data, mime_type)
     sound, video = gen.export_video(run, 0.05)
@@ -142,13 +142,13 @@ def test_runs_made_before_mixes_were_recorded_can_be_exported(lake, environment)
 
 
 def test_export_needs_a_sound(lake):
-    run = gen.new_run("audio", "audio_api", "", "p", work_name="lake01", video="lake01")
+    run = gen.new_run("audio", "audio_ambient_api", "", "p", work_name="lake01", video="lake01")
     with pytest.raises(gen.GenerationError, match="step 5"):
         gen.export_video(run, 0.05)
 
 
 def test_failed_candidates_are_listed_without_a_player(lake):
-    run = gen.new_run("audio", "audio_api", "", "p", work_name="lake01", video="lake01")
+    run = gen.new_run("audio", "audio_ambient_api", "", "p", work_name="lake01", video="lake01")
 
     def fail():
         raise gen.GenerationError("<b>rejected</b>")
@@ -160,7 +160,7 @@ def test_failed_candidates_are_listed_without_a_player(lake):
 
 def test_a_failed_result_is_reported_without_paying_again(lake, stability, monkeypatch):
     monkeypatch.setattr(gen.requests, "get", lambda url, **k: FakeResponse(403, {"name": "content_moderation"}))
-    source, scope = cells("audio_api.ipynb"), new_scope()
+    source, scope = cells("audio_ambient_api.ipynb"), new_scope()
     run_cells(source, scope, "settings", "prompt", "candidates", VIDEO="lake01")
     assert all("content_moderation" in c["error"] for c in scope["run"]["candidates"])
     assert sum("text-to-audio" in url for url, _ in stability) == 4
@@ -271,7 +271,7 @@ def test_a_reexported_video_gets_a_new_preview(lake):
 
 
 def test_comfyui_audio_workflow_links_resolve():
-    source, scope = cells("audio_comfyui.ipynb"), new_scope()
+    source, scope = cells("audio_ambient_comfyui.ipynb"), new_scope()
     scope |= {"CHECKPOINT": "model.safetensors", "TEXT_ENCODER": "encoder.safetensors"}
     run_cells(source, scope, "settings")
     workflow = scope["build_workflow"]("A lake", 1)

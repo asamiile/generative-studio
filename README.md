@@ -6,8 +6,8 @@ Google Colab notebooks that generate photorealistic images from short text promp
 |---|---|---|
 | [image_api.ipynb](notebooks/image_api.ipynb) | CPU | Gemini / OpenAI (paid APIs) |
 | [image_comfyui.ipynb](notebooks/image_comfyui.ipynb) | GPU | SDXL on ComfyUI (Colab compute units) |
-| [audio_api.ipynb](notebooks/audio_api.ipynb) | CPU | Stable Audio 3.0 (paid API) |
-| [audio_comfyui.ipynb](notebooks/audio_comfyui.ipynb) | GPU | Stable Audio 3 Medium on ComfyUI (Colab compute units) |
+| [audio_ambient_api.ipynb](notebooks/audio_ambient_api.ipynb) | CPU | Stable Audio 3.0 (paid API) |
+| [audio_ambient_comfyui.ipynb](notebooks/audio_ambient_comfyui.ipynb) | GPU | Stable Audio 3 Medium on ComfyUI (Colab compute units) |
 
 **Images**: one prompt → 4 candidates → pick one → one high-resolution final. Prompts can be in any language and are expanded into a photorealistic English prompt.
 
@@ -22,12 +22,12 @@ Google Colab notebooks that generate photorealistic images from short text promp
    |---|---|
    | `GEMINI_API_KEY` | Prompts in every notebook, and Gemini images |
    | `OPENAI_API_KEY` | OpenAI images |
-   | `STABILITY_API_KEY` | `audio_api` |
+   | `STABILITY_API_KEY` | `audio_ambient_api` |
 
 3. Set a spending limit with each provider. Nothing in the notebooks caps API spend.
 4. Run the cells from the top. For the `_comfyui` notebooks, pick a GPU under **Runtime > Change runtime type** first.
 
-Steps 4 (candidates) and 5 (final) of `image_api` and step 4 of `audio_api` are paid calls. Finals are only made after you choose a candidate, so **Run all** never makes one. When you finish with a GPU notebook, use its last step to disconnect: an idle runtime keeps using compute units.
+Steps 4 (candidates) and 5 (final) of `image_api` and step 4 of `audio_ambient_api` are paid calls. Finals are only made after you choose a candidate, so **Run all** never makes one. When you finish with a GPU notebook, use its last step to disconnect: an idle runtime keeps using compute units.
 
 ## Output
 

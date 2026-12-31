@@ -6,12 +6,12 @@ Colab notebooks that generate photorealistic images, and ambient sound for lands
 
 ```
 notebooks/
-├── gen_common.py         secrets, retries, run records, display, prompt expansion, sound and video, ComfyUI
-├── image_api.ipynb       CPU runtime: Gemini / OpenAI
-├── image_comfyui.ipynb   GPU runtime: SDXL on headless ComfyUI
-├── audio_api.ipynb       CPU runtime: Stability AI
-├── audio_comfyui.ipynb   GPU runtime: Stable Audio 3 on headless ComfyUI
-└── tests/                runs the notebooks' cells against fake Colab and HTTP
+├── gen_common.py                secrets, retries, run records, display, prompt expansion, sound and video, ComfyUI
+├── image_api.ipynb              CPU runtime: Gemini / OpenAI
+├── image_comfyui.ipynb          GPU runtime: SDXL on headless ComfyUI
+├── audio_ambient_api.ipynb      CPU runtime: Stability AI
+├── audio_ambient_comfyui.ipynb  GPU runtime: Stable Audio 3 on headless ComfyUI
+└── tests/                       runs the notebooks' cells against fake Colab and HTTP
 ```
 
 Notebooks are split by runtime, not by provider: an API-only notebook on a GPU runtime would waste compute units. Values that change often (model names, sizes, sampling) sit in each notebook's form fields.
@@ -35,7 +35,7 @@ Notebooks are split by runtime, not by provider: an API-only notebook on a GPU r
 
 Gemini costs about $0.25 for 4 candidates and one 4K final with Nano Banana 2.1 ($0.0336 per 1K image, $0.113 per 4K image, checked 2026-12-31), plus prompt expansion.
 
-Stability AI is not offered: it [retired every image API](https://docs.stability.ai/release-notes) on 2026-12-10 and now serves audio only (used by `audio_api`).
+Stability AI is not offered: it [retired every image API](https://docs.stability.ai/release-notes) on 2026-12-10 and now serves audio only (used by `audio_ambient_api`).
 
 Gemini is called through `generateContent`. Google calls that API legacy but supported; the Interactions API is its successor.
 
@@ -56,8 +56,8 @@ Unreal Engine -> loop video (175 s, silent) -> audio_* -> seamless sound (WAV) +
 
 | Notebook | Runtime | Candidates | Cost |
 |---|---|---|---|
-| `audio_comfyui` | GPU | Stable Audio 3 Medium on ComfyUI | compute units |
-| `audio_api` | CPU | Stable Audio 3.0 API | $0.08 per candidate whatever its length, $0.32 for 4 (checked 2026-12-31) |
+| `audio_ambient_comfyui` | GPU | Stable Audio 3 Medium on ComfyUI | compute units |
+| `audio_ambient_api` | CPU | Stable Audio 3.0 API | $0.08 per candidate whatever its length, $0.32 for 4 (checked 2026-12-31) |
 
 | Step | What it does | Go back here to |
 |---|---|---|
@@ -84,7 +84,7 @@ Unreal Engine -> loop video (175 s, silent) -> audio_* -> seamless sound (WAV) +
 - **At CFG 1 negative prompts do nothing**, so the nature prompt has to keep music out by itself, through `TrackType: SFX` and by not mentioning music. Nature and music have separate system prompts because a single one turned "flowing river" into a piano-and-strings piece.
 - **The ComfyUI workflow** follows the official template: `KSampler` with 8 steps, CFG 1, `lcm`, `simple`. The model comes from `Comfy-Org/stable-audio-3`, which needs no Hugging Face login.
 
-If music still leaks in, raise CFG in `audio_comfyui` and set this negative prompt (for music mode, start from `vocals`):
+If music still leaks in, raise CFG in `audio_ambient_comfyui` and set this negative prompt (for music mode, start from `vocals`):
 
 ```text
 music, melody, instruments, synthesizer, drum, bass, piano, orchestral, vocals, singing, speech, spoken word, lyrics, rap, choir, low quality, distortion, clipping, harsh noise, hiss, abrupt cut
@@ -94,6 +94,6 @@ Commercial use of the open weights requires registering with [Stability AI](http
 
 ### Verification status (2026-12-31)
 
-- On Colab, before the preview was added: `audio_comfyui` generated 380 s candidates on a T4 in about 70 s each, `audio_api` generated candidates, and both exported a 61-minute 4K video to Drive (10 GB for `beach01`, 20 GB for `forest01`).
+- On Colab, before the preview was added: `audio_ambient_comfyui` generated 380 s candidates on a T4 in about 70 s each, `audio_ambient_api` generated candidates, and both exported a 61-minute 4K video to Drive (10 GB for `beach01`, 20 GB for `forest01`).
 - On a Mac, with the real `forest01` loop and its generated candidates: the preview, switching candidates, joining and adjusting, played in a browser.
 - Not checked yet: the preview and step 5 on Colab, including how long the preview takes to make on its slower CPU.
