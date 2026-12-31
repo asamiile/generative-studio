@@ -5,8 +5,6 @@ on:
   push:
     branches:
       - main
-  # Dispatched by monthly-release.yml, whose merges do not trigger push workflows.
-  workflow_dispatch:
 
 jobs:
   notebooks:

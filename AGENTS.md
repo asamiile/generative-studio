@@ -26,16 +26,8 @@ The files on Drive are copies of this repository. After a change is approved, co
 
 ## Commit message convention
 
-Releases are automated with [Release Please](https://github.com/googleapis/release-please) (`.github/workflows/release.yml`). The version bump is derived from the **Conventional Commits** prefix in each commit message, so always include one.
+Start each message with a **Conventional Commits** prefix: `feat:`, `fix:`, `docs:`, `refactor:`, `test:` or `chore:`, with `!` for a breaking change. There are no versioned releases; `main` is the current version.
 
-| prefix | purpose | version bump |
-|--------|------|---------------|
-| `feat:` | new feature | minor |
-| `fix:` | bug fix | patch |
-| `feat!:` / `fix!:` | breaking change | major |
-| `chore:` / `docs:` / `refactor:` / `test:` | other | none |
-
-- Release PRs merge into `main` (merging elsewhere does not create a tag or GitHub Release).
 - Don't cram multiple changes into one commit — split by what a single prefix can describe.
 
 ## Code conventions
