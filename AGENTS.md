@@ -4,17 +4,17 @@ Instructions for AI agents working in this repository. See [.agents/docs/overvie
 
 ## Project overview
 
-Google Colab notebooks that generate photorealistic images and save them to Google Drive. There is no server, UI or database: `notebooks/gen_common.py` holds the shared code, and each notebook holds its settings and provider-specific code.
+Google Colab notebooks that generate photorealistic images, and ambient sound for landscape videos, and save them to Google Drive. There is no server, UI or database: `notebooks/gen_common.py` holds the shared code, and each notebook holds its settings and provider-specific code.
 
 ```bash
-pytest notebooks   # needs pytest, requests and pillow; calls no real API
+pytest notebooks   # needs pytest, requests, pillow, numpy and ffmpeg; calls no real API
 ```
 
 ## Constraints that must never be broken
 
 1. **This repository is public. Commit notebooks without outputs**, which would publish prompts and images. The tests check this.
 2. **API keys live only in Colab secrets**, read through `gen.get_secret`. Never put a key in a notebook, a form field, a log or a run record.
-3. **Generation is two-step: 4 candidates → pick one → final.** The final cell must do nothing until a candidate number is chosen, so "Run all" never triggers a paid final.
+3. **Generation is two-step: 4 candidates → pick → final.** The final cells must do nothing until a candidate is chosen, so "Run all" never triggers a paid final or a 20 GB video. Images take one candidate; sounds take one or more, which are joined and never regenerated.
 4. **Save each result to Drive as soon as it exists**, and never overwrite a final. Runtimes disconnect without warning.
 5. **`{kind}/{work name}/` on Drive holds finals only.** Candidates go to `_candidates/`, records to `_log/`.
 6. **`IMAGE_SYSTEM_PROMPT` must always include**: output only an English prompt, photorealistic/live-action mandatory, anime/illustration excluded, photographic look reinforced via lens, depth of field and lighting. Audio rules get their own prompt.
