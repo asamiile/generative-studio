@@ -298,18 +298,28 @@ def _thumbnail(path: Path, size: int) -> str:
 def _figure(item: dict, label: str, size: int) -> str:
     path = MEDIA_ROOT / item["file"] if item.get("file") else None
     if path and path.exists():
-        body = f'<img src="data:image/jpeg;base64,{_thumbnail(path, size)}">'
+        body = f'<img style="display:block;width:100%" src="data:image/jpeg;base64,{_thumbnail(path, size)}">'
     else:
-        body = f"<div>{html.escape(item.get('error') or 'File not found')}</div>"
+        error = html.escape(item.get("error") or "File not found")
+        body = f'<div style="padding:8px;overflow-wrap:anywhere">{error}</div>'
     return (
-        f'<figure style="display:inline-block;margin:4px;max-width:{size}px;vertical-align:top">'
-        f"{body}<figcaption>{html.escape(label)}</figcaption></figure>"
+        '<figure style="margin:0;border:1px solid #5f6368;border-radius:6px;overflow:hidden">'
+        '<figcaption style="padding:4px 10px;font-weight:bold">'
+        f"{html.escape(label)}</figcaption>{body}</figure>"
     )
 
 
-def candidates_html(run: dict, size: int = 420) -> str:
-    figures = "".join(_figure(c, str(c["number"]), size) for c in run["candidates"])
-    return f"<p>RUN_ID: <b>{html.escape(run['run_id'])}</b></p>{figures}"
+def _grid(figures: list[str], columns: str, width: str) -> str:
+    return (
+        f'<div style="display:grid;grid-template-columns:{columns};gap:12px;'
+        f'max-width:{width};align-items:start">{"".join(figures)}</div>'
+    )
+
+
+def candidates_html(run: dict, size: int = 640) -> str:
+    figures = [_figure(c, f"Candidate {c['number']}", size) for c in run["candidates"]]
+    grid = _grid(figures, "repeat(2,minmax(0,1fr))", "960px")
+    return f"<p>RUN_ID: <b>{html.escape(run['run_id'])}</b></p>{grid}"
 
 
 def history_html(kind: str, limit: int = 20) -> str:
@@ -317,13 +327,12 @@ def history_html(kind: str, limit: int = 20) -> str:
     sections = []
     for path in paths:
         run = json.loads(path.read_text(encoding="utf-8"))
-        figures = "".join(
-            [_figure(c, str(c["number"]), 160) for c in run["candidates"]]
-            + [_figure(f, f"final of {f['number']}", 160) for f in run["finals"]]
-        )
+        figures = [_figure(c, f"Candidate {c['number']}", 200) for c in run["candidates"]]
+        figures += [_figure(f, f"Final from {f['number']}", 200) for f in run["finals"]]
+        grid = _grid(figures, "repeat(auto-fill,minmax(180px,1fr))", "1200px")
         sections.append(
             f"<h4>{html.escape(run['work_name'])}</h4>"
-            f"<p>RUN_ID: <b>{html.escape(run['run_id'])}</b><br>{html.escape(run['prompt'])}</p>{figures}<hr>"
+            f"<p>RUN_ID: <b>{html.escape(run['run_id'])}</b><br>{html.escape(run['prompt'])}</p>{grid}<hr>"
         )
     return "".join(sections) or "No runs yet."
 
