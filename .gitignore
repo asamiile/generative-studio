@@ -10,10 +10,6 @@ __pycache__/
 .venv/
 venv/
 
-# Leftovers of the former web app
-node_modules/
-.next/
-
 # Personal workflow notes (Claude Cowork task templates, etc.) -- not part of the project
 .cowork/
 

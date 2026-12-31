@@ -49,37 +49,6 @@ cp notebooks/*.ipynb notebooks/gen_common.py "<Google Drive>/Colab Notebooks/gen
 
 Copying overwrites edits made in Colab. Clear all outputs before committing a notebook.
 
-## Release
-
-Releases are automated with [Release Please](https://github.com/googleapis/release-please). The version bump is determined by the Conventional Commits prefix in each commit message.
-
-| prefix | example | version change |
-| ------ | ------- | --------------- |
-| `fix:` | `fix: correct the final image size` | v0.1.0 → v0.1.1 |
-| `feat:` | `feat: add an audio notebook` | v0.1.0 → v0.2.0 |
-| `feat!:` | `feat!: change the run record format` | v0.1.0 → v1.0.0 |
-
-### Release flow
-
-1. When commits land on `main`, GitHub Actions opens/updates a **Release PR** automatically.
-2. The Release PR includes the CHANGELOG and version bump.
-3. Merging the Release PR (into `main` only) automatically creates a **tag (e.g. v0.2.0) and a GitHub Release**.
-
-### Monthly automation
-
-On the 5th of each month, [`monthly-release.yml`](.github/workflows/monthly-release.yml):
-
-1. Squash-merges Dependabot PRs that contain only minor/patch updates and have green CI.
-2. Runs CI on `main`, then merges the Release PR to publish a release. This includes any unreleased changes already on `main`.
-3. Posts the result to Discord, listing every PR left for manual review and why (major updates, failing CI, workflow file changes, PRs not from Dependabot).
-
-| setting | type | purpose |
-| ------- | ---- | ------- |
-| `MONTHLY_RELEASE_LIVE` | Actions variable | Scheduled runs are dry runs until this is `true` |
-| `DISCORD_WEBHOOK_URL` | Actions secret | Notification target; skipped if unset |
-
-To run it by hand, use **Run workflow** on the Actions tab. `dry_run` is on by default. GitHub disables scheduled workflows after 60 days without repository activity; re-enable it from the same tab.
-
 ## Author
 
 [Asami.K](https://asami.tokyo/)
