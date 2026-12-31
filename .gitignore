@@ -1,23 +1,20 @@
+# Secrets. Keys live in Colab's secret store; these guard against leftovers.
+.env
+.env.*
+
 # Python
 __pycache__/
 *.pyc
 .pytest_cache/
-backend/.venv/
-backend/venv/
-backend/.env
-backend/history.db
-backend/data/
-backend/static/images/*
-!backend/static/images/.gitkeep
+.ipynb_checkpoints/
+.venv/
+venv/
 
-# Node / Next.js
-frontend/node_modules/
-frontend/.next/
-frontend/.env.local
-frontend/public/*
-!frontend/public/.gitkeep
+# Leftovers of the former web app
+node_modules/
+.next/
 
-# Personal workflow notes (Claude Cowork task templates, etc.) -- not part of the app
+# Personal workflow notes (Claude Cowork task templates, etc.) -- not part of the project
 .cowork/
 
 # OS
