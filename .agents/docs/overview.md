@@ -42,7 +42,7 @@ ComfyUI is pinned to a release tag and keeps Colab's preinstalled torch, which m
 ### Verification status (2026-12-31)
 
 - Workflows were accepted by a real ComfyUI v0.50.0, and upload, image scaling, output download and error reporting worked against it. No image has been sampled with the real checkpoint.
-- On Colab, `image_api` produced Gemini candidates, a Gemini final and OpenAI candidates. An OpenAI final and `image_comfyui` have not been run there yet.
+- On Colab, `image_api` produced Gemini candidates, a Gemini final and OpenAI candidates. `image_comfyui` produced candidates and a final on an L4. An OpenAI final has not been run there yet.
 
 ## Planned: audio_ambient.ipynb
 
