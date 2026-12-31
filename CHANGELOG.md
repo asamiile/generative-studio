@@ -1,5 +1,18 @@
 # Changelog
 
+## [1.0.0](https://github.com/asamiile/generative-studio/compare/v0.3.1...v1.0.0) (2026-12-31)
+
+
+### ⚠ BREAKING CHANGES
+
+* the FastAPI backend, Next.js frontend and Docker setup are gone. Local Ollama prompt expansion and Stability AI images have no replacement; Stability AI retired its image API on 2026-12-10.
+
+### Features
+
+* add Colab notebooks for image generation ([845a8ce](https://github.com/asamiile/generative-studio/commit/845a8ce8eecefb6f1f128b9ad3231f38f744349f))
+* remove the local web app ([7de9a9a](https://github.com/asamiile/generative-studio/commit/7de9a9ad52f9438f2c4729449003d949f5cc2426))
+* show candidates in a labeled two-column grid ([b572b5d](https://github.com/asamiile/generative-studio/commit/b572b5d059e27a174a346642d33a442add5e0723))
+
 ## [0.3.1](https://github.com/asamiile/generative-studio/compare/v0.3.0...v0.3.1) (2026-12-30)
 
 
