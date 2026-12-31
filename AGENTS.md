@@ -1,41 +1,28 @@
 # AGENTS.md
 
-Instructions for AI agents working in this repository. See [.agents/docs/overview.md](.agents/docs/overview.md) for the full spec.
+Instructions for AI agents working in this repository. See [.agents/docs/overview.md](.agents/docs/overview.md) for the design and [README.md](README.md) for usage.
 
 ## Project overview
 
-A local web app that generates photorealistic-only images from short text prompts. The repo is named `generative-app` (not `image-generator`) because generation beyond images (text/video, etc.) may be added later.
-
-- Backend: `backend/` (FastAPI, Python, SQLAlchemy, SQLite, Alembic)
-- Frontend: `frontend/` (Next.js App Router, TypeScript, Tailwind CSS)
-- Runtime: Docker / docker-compose (local only, no cloud deployment)
-- Image generation providers (pluggable, all four implemented — see [.agents/docs/overview.md](.agents/docs/overview.md#providers)): `gemini` (default, Google), `local` (Ollama + ComfyUI, no API key needed), `openai` (GPT Image), `stability` (Stable Image). `GET /api/providers` reports which are actually usable in the running instance (have a key configured in `backend/.env`, or `local`, which always is).
-
-## Setup and run commands
+Google Colab notebooks that generate photorealistic images and save them to Google Drive. There is no server, UI or database: `notebooks/gen_common.py` holds the shared code, and each notebook holds its settings and provider-specific code.
 
 ```bash
-# Run locally via docker-compose (backend, frontend, ollama, comfyui)
-docker compose up --build
-
-# Debugging a single service only
-cd backend && pip install -r requirements.txt && uvicorn main:app --reload
-cd frontend && npm install && npm run dev
+pytest notebooks   # needs pytest, requests and pillow; calls no real API
 ```
-
-See [README.md](README.md) for the full setup flow (per-provider API keys / local model setup, env files) and development commands.
 
 ## Constraints that must never be broken
 
-1. **Every provider module (`backend/providers/{gemini,local,openai,stability}.py`) exposes the same four async functions**: `expand_prompt`, `generate_preview_batch`, `generate_one_preview`, `generate_final_image`. `backend/providers/__init__.py`'s `get_provider(name)` resolves a provider name to its module — always call `provider.fn(...)` off the returned module, never `from providers.gemini import fn` (the latter copies the reference at import time and silently breaks tests that monkeypatch the module attribute).
-2. **Model IDs and API parameters change fast — confirm against the latest official docs right before implementing**, for whichever provider you're touching (not just Gemini). See [.agents/docs/overview.md](.agents/docs/overview.md)'s Provider roadmap for what's already been verified against a live call, and when — a caveat there stays valid only until the provider's API changes.
-3. **The prompt-expansion system prompt (`backend/providers/prompts.py`'s `SYSTEM_PROMPT`) must always include**: output only an English prompt, photorealistic/live-action mandatory, anime/illustration styles excluded, reinforce the photographic look via lens/depth of field/lighting. Same prompt for all four providers.
-4. **Store API keys only in `backend/.env`, never commit them.** Always keep it in `.gitignore`.
-5. **Image generation is a two-step flow: 4 previews (low-res) → select → finalize (high-res)**. Never implement a single-shot high-res-only generation. Finalize is **independently selectable per preview**, decoupled from the provider that generated it (`preview_images.final_provider`) — local CPU-only finalize can be impractically slow at high resolution (see [.agents/docs/overview.md](.agents/docs/overview.md#providers)'s measured benchmarks), so a session previewed locally can still be finalized with a cloud provider. Both steps have long latency — `frontend/src/lib/backendFetch.ts` sets an extended fetch timeout for exactly this reason; don't shorten it without checking [.agents/docs/api.md](.agents/docs/api.md#timeouts) first.
-6. **A single failed preview can be retried individually** (`POST /api/generate/preview/retry`, `generate_one_preview`) instead of regenerating all 4 — don't reintroduce "regenerate the whole session" as the only recovery path for one bad candidate. Both finalize and retry default to **the specific preview's own current `provider`** (`preview_images.provider`) when their request omits one — never fall back to `sessions.provider`, which goes stale the moment any one preview is retried with a different provider than the session started with (see [.agents/docs/api.md](.agents/docs/api.md#providers)).
-7. **Every API endpoint except static file serving requires shared-token auth**: `/api/generate/preview`, `/api/generate/preview/retry`, `/api/generate/finalize`, `/api/history`, `/api/providers`. Always route through `backend/auth.py`'s dependency, which validates `Authorization: Bearer <APP_API_TOKEN>`. The browser never sends this header directly — the frontend's own `/api/*` Route Handlers (BFF) attach it server-side before forwarding to FastAPI.
-8. **Rate-limit all three generation endpoints (preview, finalize, retry) with `slowapi`.** Default is 10 requests/hour via `RATE_LIMIT_PER_HOUR`, shared across all providers (including `local`, which has no per-request API cost but still benefits from the same cap against queue pile-up on a single ComfyUI/Ollama instance).
-9. **Every container runs as a non-root user, and ports bind only to `127.0.0.1`.** This includes `ollama/Dockerfile` and `comfyui/Dockerfile`, which wrap upstream images that run as root by default — don't drop the non-root wrapper when touching those.
-10. **Every DB schema change needs an Alembic migration file.** Never rely on `Base.metadata.create_all()` alone. Foreign keys must specify an `ondelete` policy and `index=True`; `status`-like and `provider`-like columns must be an Enum, not a free-form string (see [.agents/docs/database.md](.agents/docs/database.md)).
+1. **This repository is public. Commit notebooks without outputs**, which would publish prompts and images. The tests check this.
+2. **API keys live only in Colab secrets**, read through `gen.get_secret`. Never put a key in a notebook, a form field, a log or a run record.
+3. **Generation is two-step: 4 candidates → pick one → final.** The final cell must do nothing until a candidate number is chosen, so "Run all" never triggers a paid final.
+4. **Save each result to Drive as soon as it exists**, and never overwrite a final. Runtimes disconnect without warning.
+5. **`{kind}/{work name}/` on Drive holds finals only.** Candidates go to `_candidates/`, records to `_log/`.
+6. **`IMAGE_SYSTEM_PROMPT` must always include**: output only an English prompt, photorealistic/live-action mandatory, anime/illustration excluded, photographic look reinforced via lens, depth of field and lighting. Audio rules get their own prompt.
+7. **Confirm model IDs and API parameters against the official docs right before changing them.**
+8. **Keep dependencies minimal.** Use what Colab preinstalls and call cloud APIs over REST. Pin ComfyUI to a release tag, use stock nodes only, and verify downloaded models by SHA-256.
+9. **ComfyUI listens on 127.0.0.1 only.** Do not add tunnels: Colab forbids remote proxies and web hosting.
+
+The files on Drive are copies of this repository. After a change is approved, copy the notebooks and `gen_common.py` to `My Drive/Colab Notebooks/generative-studio/`, checking first that the Drive copy has no edits that would be lost.
 
 ## Commit message convention
 
@@ -57,7 +44,3 @@ Releases are automated with [Release Please](https://github.com/googleapis/relea
 - Comments only to explain "why", kept minimal. Never write comments that explain "what" the code does.
 - Don't add abstractions or future-proofing beyond what the task requires (YAGNI).
 - Prefer editing existing files; create new files only when necessary.
-
-## Directory structure
-
-Follows the structure in [.agents/docs/overview.md](.agents/docs/overview.md). If it changes, update that doc too. See [.agents/docs/database.md](.agents/docs/database.md) and [.agents/docs/api.md](.agents/docs/api.md) for DB schema and API endpoint design, and [.agents/docs/screens/](.agents/docs/screens/) for the frontend screens.

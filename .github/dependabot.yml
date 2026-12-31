@@ -1,43 +1,8 @@
 # Runs on the 1st of each month; .github/workflows/monthly-release.yml merges the
 # safe PRs on the 5th and leaves any PR with a major update for manual review.
 # The cooldown skips releases too new for the community to have vetted.
-# The `fix` prefix makes release-please publish a patch release.
 version: 2
 updates:
-  - package-ecosystem: "npm"
-    directory: "/frontend"
-    schedule:
-      interval: "monthly"
-    cooldown:
-      default-days: 7
-    commit-message:
-      prefix: "fix"
-      include: "scope"
-    groups:
-      minor-and-patch:
-        update-types:
-          - "minor"
-          - "patch"
-
-  - package-ecosystem: "pip"
-    directory: "/backend"
-    schedule:
-      interval: "monthly"
-    cooldown:
-      default-days: 7
-    commit-message:
-      prefix: "fix"
-      include: "scope"
-    # Dependabot cannot classify `>=` requirements as minor/patch, so grouping by
-    # update type matches nothing. A major update in this group holds back the whole
-    # PR, so google-genai stays separate while its 3.x update awaits review.
-    groups:
-      python-dependencies:
-        patterns:
-          - "*"
-        exclude-patterns:
-          - "google-genai"
-
   - package-ecosystem: "github-actions"
     directory: "/"
     schedule:
