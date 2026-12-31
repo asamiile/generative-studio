@@ -61,15 +61,16 @@ Unreal Engine -> loop video (175 s, silent) -> audio_* -> seamless sound (WAV) +
 
 | Step | What it does | Go back here to |
 |---|---|---|
-| 3. Video and prompt | Gemini watches a small copy of the loop and writes the prompt | use another video |
-| 4. Candidates | 4 sounds of up to 380 s, switched under the playing video | change what is heard (`CHANGES` edits the current prompt) |
-| 5. Adjust | Joins the chosen ones into a seamless cycle; volume, tone, quiet moments and joins, played with the video | change how it sounds, for free |
-| 6. Export | Saves the WAV and the long video | - |
+| 3. Video or image, and prompt | Gemini looks at a small copy of the loop, or at a still image, and writes the prompt | use another video or image |
+| 4. Candidates | 4 sounds of up to 380 s, switched under the playing video or the image | change what is heard (`CHANGES` edits the current prompt) |
+| 5. Adjust | Joins the chosen ones into a seamless cycle; volume, tone, quiet moments and joins, played with the picture. `VIDEO` gives a run made from an image its finished loop | change how it sounds, for free |
+| 6. Export | Saves the WAV alone, or the WAV and the long video. `nothing` is the default, so that "Run all" exports nothing | - |
 
-`VIDEO` is any path in Drive, or a folder name in `My Drive/Media/UE/VideoEnvironment/`. The work name is the file name, or the folder name for `loop*` files, which are all called alike. A run stores the path, so either notebook can finish it from its `RUN_ID`.
+`VIDEO_OR_IMAGE` (step 3) and `VIDEO` (step 5) are any path in Drive, or a folder name in `My Drive/Media/UE/VideoEnvironment/`. The work name is the file name, or the folder name for `loop*` files, which are all called alike. A run stores the path, so either notebook can finish it from its `RUN_ID`.
 
 ### Decisions
 
+- **An image can stand in for a video that is not finished**, so sound and picture can be made in parallel. It is an input of the same notebooks because only step 3 and the player differ. The video is attached in step 5, not at export, so that it is heard with the sound before 10-20 GB are written; the run then takes the work name of the video.
 - **Sounds are judged with the picture before the export**, because exporting 10-20 GB to check a sound is slow. The preview is the first 60 s at 480p H.264: browsers may not play 4K HEVC, and everything is embedded in the cell output because Colab does not allow serving files.
 - **Step 5 stores settings, not files.** They rebuild the same sound at export, so trying values does not fill the finals folder.
 - **Quiet moments are made by volume, not by the prompt.** The prompt asks for a steady sound so that candidates can be joined, and the model does not keep to timings. Intervals vary by up to 40% with a fixed seed, so the export matches the preview, and each cycle begins and ends at full level so that it still wraps.
@@ -79,9 +80,11 @@ Unreal Engine -> loop video (175 s, silent) -> audio_* -> seamless sound (WAV) +
 - **Equal-power crossfades**, including from the end back to the start. The web app instead ended the clip on the end of the faded-in head, so playback jumped when it wrapped. A few seconds are trimmed first because the model tends to fade its edges.
 - **One constant gain per clip**, all to the same loudness and lowered together if a peak would clip. Measured with `ebur128`, which gives the same values as `loudnorm` about six times faster. Dynamic normalization would pump and expose the joins.
 - **The WAV is repeated and encoded to AAC once.** Looping AAC files leaves a gap at each join.
-- **The long video is built on the runtime's disk, then copied to Drive.**
+- **The long video is built on the runtime's disk, then copied to Drive.** The copy only reaches Drive in the background, so the last step waits for it. If Drive is no longer mounted it refuses to disconnect: Colab's `flush_and_unmount()` then reports success without uploading, which lost a 20 GB video after an earlier wait had apparently been stopped.
 - **The Gemini copy decodes keyframes only**, 640 px wide at 1 fps. Gemini samples 1 fps, and decoding all of a 4K loop is slow.
 - **At CFG 1 negative prompts do nothing**, so the nature prompt has to keep music out by itself, through `TrackType: SFX` and by not mentioning music. Nature and music have separate system prompts because a single one turned "flowing river" into a piano-and-strings piece.
+- **CFG below 1 reverses the negative prompt**: the sampler then mixes in the sounds it names. With `CFG` 0.5 and birds as the negative prompt, `forest01` kept its birds.
+- **Unwanted sounds are left out of the prompt, not negated.** Asking for fewer birds used to put "sparse, faint distant bird chirps" into a prompt that had none, and the model adds what is named.
 - **The ComfyUI workflow** follows the official template: `KSampler` with 8 steps, CFG 1, `lcm`, `simple`. The model comes from `Comfy-Org/stable-audio-3`, which needs no Hugging Face login.
 
 If music still leaks in, raise CFG in `audio_ambient_comfyui` and set this negative prompt (for music mode, start from `vocals`):
@@ -96,4 +99,5 @@ Commercial use of the open weights requires registering with [Stability AI](http
 
 - On Colab, before the preview was added: `audio_ambient_comfyui` generated 380 s candidates on a T4 in about 70 s each, `audio_ambient_api` generated candidates, and both exported a 61-minute 4K video to Drive (10 GB for `beach01`, 20 GB for `forest01`).
 - On a Mac, with the real `forest01` loop and its generated candidates: the preview, switching candidates, joining and adjusting, played in a browser.
+- Image input: only the automated tests, with a fake Gemini. How well a prompt written from a still image fits has not been judged yet.
 - Not checked yet: the preview and step 5 on Colab, including how long the preview takes to make on its slower CPU.

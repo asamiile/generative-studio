@@ -95,6 +95,23 @@ def test_notebook_is_clean_and_compiles(path):
             compile("".join(cell["source"]), cell["id"], "exec")
 
 
+@pytest.mark.parametrize("name", ["audio_ambient_api", "audio_ambient_comfyui", "image_comfyui"])
+def test_disconnect_waits_for_uploads(name, monkeypatch):
+    done = []
+    drive = types.SimpleNamespace(flush_and_unmount=lambda: done.append("flush"))
+    runtime = types.SimpleNamespace(unassign=lambda: done.append("unassign"))
+    monkeypatch.setitem(sys.modules, "google.colab", types.SimpleNamespace(drive=drive, runtime=runtime))
+    source = cells(f"{name}.ipynb")
+    run_cells(source, new_scope(), "disconnect")
+    with pytest.raises(gen.GenerationError, match="NOT DISCONNECTED"):
+        run_cells(source, new_scope(), "disconnect", DISCONNECT=True)
+    assert done == []
+
+    monkeypatch.setattr(gen.os.path, "ismount", lambda path: str(path) == "/content/drive")
+    run_cells(source, new_scope(), "disconnect", DISCONNECT=True)
+    assert done == ["flush", "unassign"]
+
+
 @pytest.mark.parametrize("provider", ["gemini", "openai"])
 def test_image_api_flow(provider, http, environment):
     source, scope = cells("image_api.ipynb"), new_scope()
