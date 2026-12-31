@@ -83,6 +83,8 @@ Unreal Engine -> loop video (175 s, silent) -> audio_* -> seamless sound (WAV) +
 - **The long video is built on the runtime's disk, then copied to Drive.**
 - **The Gemini copy decodes keyframes only**, 640 px wide at 1 fps. Gemini samples 1 fps, and decoding all of a 4K loop is slow.
 - **At CFG 1 negative prompts do nothing**, so the nature prompt has to keep music out by itself, through `TrackType: SFX` and by not mentioning music. Nature and music have separate system prompts because a single one turned "flowing river" into a piano-and-strings piece.
+- **CFG below 1 reverses the negative prompt**: the sampler then mixes in the sounds it names. With `CFG` 0.5 and birds as the negative prompt, `forest01` kept its birds.
+- **Unwanted sounds are left out of the prompt, not negated.** Asking for fewer birds used to put "sparse, faint distant bird chirps" into a prompt that had none, and the model adds what is named.
 - **The ComfyUI workflow** follows the official template: `KSampler` with 8 steps, CFG 1, `lcm`, `simple`. The model comes from `Comfy-Org/stable-audio-3`, which needs no Hugging Face login.
 
 If music still leaks in, raise CFG in `audio_ambient_comfyui` and set this negative prompt (for music mode, start from `vocals`):

@@ -73,6 +73,7 @@ Rules:
 - Base it on what the picture shows: place, weather, strength of wind and water, time of day, distance to the sound sources.
 - A still image shows no motion: judge wind and water from signs such as foam, ripples and bent grass, and assume calm when there are none.
 - Never include vocals, singing, speech, lyrics or narration.
+- The audio model adds every sound that is named, even after "no", "few" or "rare". Leave out any sound the author does not want or wants less of, without mentioning it.
 - The sound must stay steady so that it can loop: no intro or outro, no build-up, no climax, no single loud event.
 - Mention the recording character briefly (stereo width, distance).
 """
@@ -87,6 +88,8 @@ AUDIO_SYSTEM_PROMPTS = {
 
 _REVISION_RULES = """
 This time there is no video. You are given the current prompt and the changes its author wants. Apply those changes and keep everything else as it is, word for word where possible.
+- To reduce or remove a sound, delete it from the prompt. If the prompt does not name it, do not add it. Only if it is the main sound and should be weaker, keep it and describe it as softer or more distant.
+- You cannot hear the candidates. Ignore references to candidate numbers and apply the rest.
 """
 
 # guess_extension() does not know every type the providers send.
