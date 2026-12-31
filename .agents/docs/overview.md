@@ -64,7 +64,7 @@ Unreal Engine -> loop video (175 s, silent) -> audio_* -> seamless sound (WAV) +
 | 3. Video or image, and prompt | Gemini looks at a small copy of the loop, or at a still image, and writes the prompt | use another video or image |
 | 4. Candidates | 4 sounds of up to 380 s, switched under the playing video or the image | change what is heard (`CHANGES` edits the current prompt) |
 | 5. Adjust | Joins the chosen ones into a seamless cycle; volume, tone, quiet moments and joins, played with the picture. `VIDEO` gives a run made from an image its finished loop | change how it sounds, for free |
-| 6. Export | Saves the WAV and the long video | - |
+| 6. Export | Saves the WAV alone, or the WAV and the long video. `nothing` is the default, so that "Run all" exports nothing | - |
 
 `VIDEO_OR_IMAGE` (step 3) and `VIDEO` (step 5) are any path in Drive, or a folder name in `My Drive/Media/UE/VideoEnvironment/`. The work name is the file name, or the folder name for `loop*` files, which are all called alike. A run stores the path, so either notebook can finish it from its `RUN_ID`.
 

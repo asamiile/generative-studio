@@ -746,7 +746,8 @@ def mix_sound(run: dict, numbers: list[int], **settings):
     return samples, joins, loudness
 
 
-def _export_sound(run: dict) -> Path:
+def export_sound(run: dict) -> Path:
+    """Save the adjusted sound, one seamless cycle, unless the same one is already saved."""
     finals = [f for f in run["finals"] if f["status"] == "completed"]
     # Runs made before the mix was recorded hold their sound as a final.
     if "mix" not in run and not finals:
@@ -773,7 +774,7 @@ def export_video(run: dict, minutes: float, fade: float = 3) -> tuple[Path, Path
     sound under it. Returns both paths."""
     source = find_video(run["video"])
     if is_image(source):
-        raise GenerationError("This sound was made from an image. Enter the finished loop in VIDEO of step 5 first.")
+        raise GenerationError("This sound was made from an image. Enter the finished loop in VIDEO of step 5 first, or export only the sound.")
     video = fetch_video(source)
     loop_seconds = video_seconds(video)
     loops = math.ceil(round(minutes * 60 / loop_seconds, 3))
@@ -783,7 +784,7 @@ def export_video(run: dict, minutes: float, fade: float = 3) -> tuple[Path, Path
     if shutil.disk_usage(WORK_DIR).free < needed * 2.2:
         raise GenerationError(f"The runtime's disk is too small: about {needed * 2.2 / 1e9:.0f} GB must be free.")
 
-    sound = _export_sound(run)
+    sound = export_sound(run)
     output = WORK_DIR / f"{run['run_id']}.mp4"
     # The sound is repeated before encoding: joining AAC files leaves a gap at each join.
     _ffmpeg("-stream_loop", loops - 1, "-i", video, "-stream_loop", -1, "-i", sound,

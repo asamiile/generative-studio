@@ -11,7 +11,7 @@ Google Colab notebooks that generate photorealistic images from short text promp
 
 **Images**: one prompt → 4 candidates → pick one → one high-resolution final. Prompts can be in any language and are expanded into a photorealistic English prompt.
 
-**Sound**: a silent loop video → 4 candidates of about 6 minutes, compared with the picture → pick one or more and adjust volume and tone → a seamless sound and a 60-minute video. Gemini watches the video and writes the prompt. If the video is not ready yet, start from an image such as a screenshot and add the video in step 5. The loop can be anywhere in your Drive; 1 to 5 minutes is recommended, 10 is the maximum.
+**Sound**: a silent loop video → 4 candidates of about 6 minutes, compared with the picture → pick one or more and adjust volume and tone → a seamless sound, alone or with a 60-minute video. Gemini watches the video and writes the prompt. If the video is not ready yet, start from an image such as a screenshot and add the video in step 5. The loop can be anywhere in your Drive; 1 to 5 minutes is recommended, 10 is the maximum.
 
 ## Setup
 

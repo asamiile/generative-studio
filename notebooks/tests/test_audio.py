@@ -81,7 +81,7 @@ def test_audio_ambient_api_flow(lake, stability, environment):  # noqa: F811
     # A new runtime can finish the run from its ID alone.
     scope = new_scope() | {"run": None}
     for _ in range(2):
-        run_cells(source, scope, "video", MAKE_VIDEO=True, LENGTH_MINUTES=0.15, RUN_ID=run["run_id"])
+        run_cells(source, scope, "video", EXPORT="sound and video", LENGTH_MINUTES=0.15, RUN_ID=run["run_id"])
     saved = gen.load_run("audio", run["run_id"])
     assert len(saved["finals"]) == 1 and len(saved["videos"]) == 2
     sound = environment / saved["finals"][0]["file"]
@@ -149,15 +149,21 @@ def test_sound_made_from_an_image_is_exported_with_the_later_video(lake, stabili
     with pytest.raises(gen.GenerationError, match="is an image"):
         gen.attach_video(run, str(image))
 
+    run_cells(source, scope, "video", EXPORT="sound")
+    [final] = scope["run"]["finals"]
+    assert (environment / final["file"]).parent == environment / "audio" / "Lake Shot"
+    assert not (environment / "video").exists()
+
     # Once the video exists, the run is finished without generating or adjusting again.
     sent, scope = len(stability), new_scope() | {"run": None}
     run_cells(source, scope, "sound", RUN_ID=run["run_id"], VIDEO="lake01")
     assert "<video" in scope["shown"][-1] and scope["shown"][-1].count("<audio") == 4
-    run_cells(source, scope, "video", MAKE_VIDEO=True, LENGTH_MINUTES=0.05, RUN_ID=run["run_id"])
+    run_cells(source, scope, "video", EXPORT="sound and video", LENGTH_MINUTES=0.05, RUN_ID=run["run_id"])
     saved = gen.load_run("audio", run["run_id"])
     assert len(stability) == sent and saved["mix"] == run["mix"]
     assert (environment / saved["videos"][0]["file"]).parent == environment / "video" / "lake01"
-    assert (environment / saved["finals"][0]["file"]).parent == environment / "audio" / "lake01"
+    # The sound exported before the video is used, not saved a second time.
+    assert saved["finals"] == [final] and saved["videos"][0]["sound"] == final["file"]
 
 
 def test_runs_made_before_mixes_were_recorded_can_be_exported(lake, environment):  # noqa: F811
