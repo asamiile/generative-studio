@@ -59,7 +59,7 @@ def stability(monkeypatch):
 def test_audio_ambient_api_flow(lake, stability, environment):  # noqa: F811
     source, scope = cells("audio_ambient_api.ipynb"), new_scope()
     run_cells(source, scope, "settings", "prompt", "candidates", "sound", "video", "history",
-              VIDEO="lake01", NOTES="few birds")
+              VIDEO_OR_IMAGE="lake01", NOTES="few birds")
     run = scope["run"]
     assert [c["status"] for c in run["candidates"]] == ["completed"] * 4
     # Running every cell must neither pick a sound nor write a 20 GB video.
@@ -104,7 +104,7 @@ def test_audio_ambient_api_flow(lake, stability, environment):  # noqa: F811
 
 def test_changes_revise_the_current_prompt(lake, stability, monkeypatch):
     source, scope = cells("audio_ambient_api.ipynb"), new_scope()
-    run_cells(source, scope, "settings", "prompt", "candidates", VIDEO="lake01")
+    run_cells(source, scope, "settings", "prompt", "candidates", VIDEO_OR_IMAGE="lake01")
     first, sent = scope["run"], len(stability)
     monkeypatch.setattr(gen, "gemini_generate", lambda model, parts, **body: stability.append(("revise", parts)) or [{"text": "new prompt"}])
     run_cells(source, scope, "candidates", CHANGES="weaker wind")
@@ -122,7 +122,7 @@ def test_changes_revise_the_current_prompt(lake, stability, monkeypatch):
 
 def test_old_candidates_can_be_heard_again_for_free(lake, stability):
     source, scope = cells("audio_ambient_api.ipynb"), new_scope()
-    run_cells(source, scope, "settings", "prompt", "candidates", VIDEO="lake01")
+    run_cells(source, scope, "settings", "prompt", "candidates", VIDEO_OR_IMAGE="lake01")
     run_id, sent = scope["run"]["run_id"], len(stability)
     run_cells(source, scope, "sound", CANDIDATES="2", VOLUME=-35, CROSSFADE_SECONDS=1, TRIM_SECONDS=0)
 
@@ -131,6 +131,33 @@ def test_old_candidates_can_be_heard_again_for_free(lake, stability):
     assert scope["shown"][-1].count("<audio") == 4
     assert len(stability) == sent and scope["run"]["mix"]["candidates"] == [2]
     assert "candidates [2], volume -35" in gen.history_html("audio")
+
+
+def test_sound_made_from_an_image_is_exported_with_the_later_video(lake, stability, environment):  # noqa: F811
+    image = lake.parents[2] / "shots" / "Lake Shot.PNG"
+    image.parent.mkdir()
+    ffmpeg("-f", "lavfi", "-i", "testsrc2=s=2560x1440:d=1", "-frames:v", "1", image)
+    source, scope = cells("audio_ambient_api.ipynb"), new_scope()
+    run_cells(source, scope, "settings", "prompt", "candidates", VIDEO_OR_IMAGE="shots/Lake Shot.PNG")
+    assert stability[0][1]["json"]["contents"][0]["parts"][0]["inlineData"]["mimeType"] == "image/jpeg"
+    run_cells(source, scope, "sound", CANDIDATES="2", CROSSFADE_SECONDS=1, TRIM_SECONDS=0)
+    assert "<img" in scope["shown"][-1] and "<video" not in scope["shown"][-1]
+    run = scope["run"]
+    assert run["work_name"] == "Lake Shot"
+    with pytest.raises(gen.GenerationError, match="VIDEO of step 5"):
+        gen.export_video(run, 0.05)
+    with pytest.raises(gen.GenerationError, match="is an image"):
+        gen.attach_video(run, str(image))
+
+    # Once the video exists, the run is finished without generating or adjusting again.
+    sent, scope = len(stability), new_scope() | {"run": None}
+    run_cells(source, scope, "sound", RUN_ID=run["run_id"], VIDEO="lake01")
+    assert "<video" in scope["shown"][-1] and scope["shown"][-1].count("<audio") == 4
+    run_cells(source, scope, "video", MAKE_VIDEO=True, LENGTH_MINUTES=0.05, RUN_ID=run["run_id"])
+    saved = gen.load_run("audio", run["run_id"])
+    assert len(stability) == sent and saved["mix"] == run["mix"]
+    assert (environment / saved["videos"][0]["file"]).parent == environment / "video" / "lake01"
+    assert (environment / saved["finals"][0]["file"]).parent == environment / "audio" / "lake01"
 
 
 def test_runs_made_before_mixes_were_recorded_can_be_exported(lake, environment):  # noqa: F811
@@ -161,7 +188,7 @@ def test_failed_candidates_are_listed_without_a_player(lake):
 def test_a_failed_result_is_reported_without_paying_again(lake, stability, monkeypatch):
     monkeypatch.setattr(gen.requests, "get", lambda url, **k: FakeResponse(403, {"name": "content_moderation"}))
     source, scope = cells("audio_ambient_api.ipynb"), new_scope()
-    run_cells(source, scope, "settings", "prompt", "candidates", VIDEO="lake01")
+    run_cells(source, scope, "settings", "prompt", "candidates", VIDEO_OR_IMAGE="lake01")
     assert all("content_moderation" in c["error"] for c in scope["run"]["candidates"])
     assert sum("text-to-audio" in url for url, _ in stability) == 4
 
@@ -250,7 +277,7 @@ def test_video_can_be_given_in_several_ways(lake, text):
 
 
 def test_unusable_videos_are_explained(lake, tmp_path):
-    for text, message in [("", "Enter VIDEO"), ("beach", "Copy path"), ("ue/none.mp4", "Copy path"), ("ue/", "exactly one")]:
+    for text, message in [("", "Enter the path"), ("beach", "Copy path"), ("ue/none.mp4", "Copy path"), ("ue/", "exactly one")]:
         with pytest.raises(gen.GenerationError, match=message):
             gen.find_video(text)
     (lake.parent / "loop_1080p.mp4").write_bytes(b"")
